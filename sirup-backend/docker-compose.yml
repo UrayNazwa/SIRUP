@@ -1,0 +1,17 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: sirup-mysql-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: sirup_db
+      MYSQL_ROOT_PASSWORD: password_rahasia
+      MYSQL_USER: user_sirup
+      MYSQL_PASSWORD: password_sirup
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:

@@ -1,0 +1,44 @@
+<div class="flex h-screen bg-slate-50 font-sans overflow-hidden">
+  <aside class="hidden md:flex w-64 flex-col bg-white border-r border-slate-200 h-full shadow-sm z-20">
+    <div class="h-16 flex items-center px-6 border-b border-slate-100">
+      <span class="text-xl font-bold text-slate-800">SIRUP Scraper</span>
+    </div>
+    <nav class="flex-1 py-6 px-3 space-y-1 overflow-y-auto">
+      @for (item of sidebarMenu; track item.label) {
+        <a [routerLink]="item.route" routerLinkActive="bg-indigo-50 text-indigo-700 border-indigo-600 shadow-sm" [routerLinkActiveOptions]="{exact: true}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all border-l-4 border-transparent cursor-pointer">
+          <i [class]="item.icon"></i>
+          <span class="font-medium">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+    <div class="p-4 border-t border-slate-100">
+      <p-button fluid icon="pi pi-sign-out" label="Keluar" [text]="true" severity="danger" (click)="userMenuItems[0].command?.({})"></p-button>
+    </div>
+  </aside>
+  <div class="flex-1 flex flex-col h-full w-full relative">
+    <header class="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 md:px-8 sticky top-0 z-10">
+      <div class="flex items-center gap-4">
+        <p-button icon="pi pi-bars" [text]="true" severity="secondary" class="md:!hidden" (onClick)="sidebarVisible.set(true)"></p-button>
+        <h2 class="text-lg font-semibold text-slate-800">Admin Panel</h2>
+      </div>
+      <div class="flex items-center gap-3 cursor-pointer" (click)="menu.toggle($event)">
+        <p-avatar label="A" shape="circle" class="bg-indigo-100 text-indigo-700 font-bold"></p-avatar>
+        <p-menu #menu [model]="userMenuItems" [popup]="true" appendTo="body"></p-menu>
+      </div>
+    </header>
+    <main class="flex-1 overflow-y-auto scroll-smooth">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+<p-drawer [(visible)]="sidebarVisible" class="!w-64 !p-0">
+  <ng-template pTemplate="header"><span class="font-bold text-xl text-slate-800">Menu</span></ng-template>
+  <nav class="flex-1 py-2 space-y-1">
+    @for (item of sidebarMenu; track item.label) {
+      <a [routerLink]="item.route" (click)="sidebarVisible.set(false)" routerLinkActive="bg-indigo-50 text-indigo-700" [routerLinkActiveOptions]="{exact: true}" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50">
+        <i [class]="item.icon"></i>
+        <span class="font-medium">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+</p-drawer>

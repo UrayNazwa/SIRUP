@@ -1,0 +1,90 @@
+<p-toast></p-toast>
+<div class="max-w-4xl mx-auto p-6 md:p-8 animate-fade-in">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-slate-800">Pengaturan Sistem</h1>
+    <p class="text-slate-500 mt-1">Konfigurasi parameter scraper dan notifikasi</p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-6 border-b border-slate-100">
+        <div>
+          <h3 class="font-bold text-lg text-slate-800">Status Scraper Otomatis</h3>
+          <p class="text-sm text-slate-500">Matikan jika ingin menghentikan proses background</p>
+        </div>
+        <p-toggleButton [(ngModel)]="config.isActive" onLabel="Aktif" offLabel="Non-Aktif" onIcon="pi pi-check" offIcon="pi pi-power-off" class="w-36"></p-toggleButton>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label class="font-semibold text-slate-700 text-sm">Tahun Anggaran</label>
+        <input pInputText type="number" [(ngModel)]="config.tahunAnggaran" class="w-full sm:w-1/2" />
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="pi pi-clock text-indigo-500"></i> Jadwal Notifikasi</h3>
+      <div class="flex gap-3 mb-6 p-4 bg-slate-50 rounded-xl border border-slate-100">
+        <div class="flex-1">
+          <span class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tambah Jam (HH:MM)</span>
+          <input pInputText type="time" [(ngModel)]="newScheduleTime" class="w-full" />
+        </div>
+        <div class="flex items-end">
+          <p-button icon="pi pi-plus" label="Tambah" (onClick)="addSchedule()" [disabled]="!newScheduleTime()" severity="primary"></p-button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        @for (s of config.notificationschedule; track s.id) {
+          <div class="flex items-center gap-3 bg-white pl-4 pr-2 py-2 rounded-lg border border-slate-200 shadow-sm hover:border-indigo-300 transition-colors">
+            <span class="font-mono font-bold text-slate-700 text-lg">{{ s.time }}</span>
+            <p-button icon="pi pi-trash" [text]="true" severity="danger" [rounded]="true" (onClick)="deleteSchedule(s.id)"></p-button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="pi pi-dollar text-emerald-500"></i> Filter Nilai Pagu</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="flex flex-col gap-2">
+          <label class="font-semibold text-slate-700 text-sm">Minimal Pagu</label>
+          <p-inputNumber
+            [(ngModel)]="config.minPagu"
+            mode="currency"
+            currency="IDR"
+            locale="id-ID"
+            placeholder="Rp 0"
+            class="w-full">
+          </p-inputNumber>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="font-semibold text-slate-700 text-sm">Maksimal Pagu (0 = Tanpa Batas)</label>
+          <p-inputNumber
+            [(ngModel)]="config.maxPagu"
+            mode="currency"
+            currency="IDR"
+            locale="id-ID"
+            placeholder="Rp 0"
+            class="w-full">
+          </p-inputNumber>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="pi pi-send text-blue-500"></i> Konfigurasi Telegram</h3>
+      <div class="grid gap-5">
+        <div class="flex flex-col gap-2">
+          <label class="font-semibold text-slate-700 text-sm">Bot Token</label>
+          <input pInputText [(ngModel)]="config.telegramToken" class="w-full font-mono text-sm" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="font-semibold text-slate-700 text-sm">Chat ID</label>
+          <input pInputText [(ngModel)]="config.telegramChatId" class="w-full font-mono text-sm" />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end pt-6">
+      <p-button label="Simpan Perubahan" icon="pi pi-save" [loading]="loading()" (onClick)="saveConfig()" size="large" class="px-8"></p-button>
+    </div>
+  </div>
+</div>

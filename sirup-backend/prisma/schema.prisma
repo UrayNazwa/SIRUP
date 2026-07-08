@@ -1,0 +1,88 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model FilterKeyword {
+  id        Int      @id @default(autoincrement())
+  keyword   String
+  createdAt DateTime @default(now())
+
+  @@map("filterkeyword")
+}
+
+model NotificationSchedule {
+  id       Int           @id @default(autoincrement())
+  time     String
+  configId Int
+  config   ScraperConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+
+  @@map("notificationschedule")
+}
+
+model ScraperConfig {
+  id                   Int                    @id @default(1)
+  telegramToken        String?
+  telegramChatId       String?
+  tahunAnggaran        Int                    @default(2025)
+  isActive             Boolean                @default(true)
+  lastRun              DateTime?
+  maxPagu              BigInt                 @default(0)
+  minPagu              BigInt                 @default(0)
+  notificationschedule NotificationSchedule[]
+
+  @@map("scraperconfig")
+}
+
+model SirupPacket {
+  id               String   @id
+  tahunAnggaran    Int
+  namaPaket        String   @db.Text
+  pagu             BigInt
+  jenisPengadaan   String?
+  metode           String?
+  pemilihan        String?
+  kldi             String?
+  satuanKerja      String?
+  lokasi           String @db.Text
+  createdAt        DateTime @default(now())
+  idBulan          Int?
+  idJenisPengadaan Int?
+  idKldi           String?
+  idMetode         Int?
+  idSatker         Int?
+  id_referensi     Int?
+  idlokasi         Int?
+  idsLokasi        String?
+  isPDN            Boolean?
+  isUMK            Boolean?
+  pds              Boolean?
+  sumberDana       String?
+  updatedAt        DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([pagu])
+  @@map("siruppacket")
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  email    String  @unique
+  password String
+  name     String?
+
+  @@map("user")
+}
+
+model EmailSubscriber {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@map("emailsubscriber")
+}

@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../sirup-frontend"
+		}
+	],
+	"settings": {}
+}

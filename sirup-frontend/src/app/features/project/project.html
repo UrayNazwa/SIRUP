@@ -1,0 +1,77 @@
+<p-toast position="top-right"></p-toast>
+<p-confirmDialog></p-confirmDialog>
+<div class="p-6 md:p-8 bg-slate-50 min-h-full animate-fade-in">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-800 tracking-tight">Data Paket SIRUP</h1>
+      <p class="text-slate-500 mt-1">Kelola dan monitor data paket pengadaan terbaru</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <p-button label="Kirim Email" icon="pi pi-envelope" severity="help" [outlined]="true" [loading]="isSending()" (onClick)="confirmSendEmail($event)"></p-button>
+      <p-button label="Kirim Telegram" icon="pi pi-send" severity="help" [outlined]="true" [loading]="isSending()" (onClick)="confirmSendNotification($event)"></p-button>
+      <p-button label="Sync Data" icon="pi pi-sync" [loading]="isSyncing()" (onClick)="runScraperManual()" severity="primary" styleClass="bg-indigo-600 border-indigo-600 hover:bg-indigo-700"></p-button>
+    </div>
+  </div>
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <p-table #dt [value]="projects()" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" [loading]="loading()" [globalFilterFields]="['namaPaket','kldi','satuanKerja','lokasi']" styleClass="p-datatable-lg" [rowHover]="true" [showCurrentPageReport]="true" currentPageReportTemplate="Menampilkan {first} sampai {last} dari {totalRecords} data">
+      <ng-template pTemplate="caption">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4 px-2 py-1">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500 font-medium">Total: <span class="text-indigo-600 font-bold">{{ projects().length }}</span> Paket</span>
+          </div>
+          <p-iconField iconPosition="left" class="w-full md:w-auto">
+            <p-inputIcon styleClass="pi pi-search" />
+            <input pInputText type="text" (input)="onSearch($any($event.target).value)" placeholder="Cari paket, instansi..." class="w-full md:w-80 p-inputtext-sm" />
+          </p-iconField>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr class="bg-slate-50 text-slate-600 text-sm uppercase tracking-wider">
+          <th style="width:5%" class="text-center font-semibold">No</th>
+          <th style="width:40%" class="font-semibold">Detail Paket</th>
+          <th style="width:20%" class="text-right font-semibold">Pagu & Dana</th>
+          <th style="width:20%" class="font-semibold">Instansi</th>
+          <th style="width:15%" class="text-center font-semibold">Atribut</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex">
+        <tr class="border-b border-slate-50 last:border-none transition-colors hover:bg-slate-50/50">
+          <td class="text-center text-slate-400 font-medium">{{ i + 1 }}</td>
+          <td class="py-4">
+            <div class="flex flex-col gap-1.5">
+              <span class="font-semibold text-slate-800 text-base leading-snug line-clamp-2" [pTooltip]="item.namaPaket">{{ item.namaPaket }}</span>
+              <div class="flex items-center gap-3">
+                <a href="https://sirup.lkpp.go.id/sirup/home/detailPaketPenyediaPublic2017/{{ item.id }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full hover:bg-indigo-100 transition-colors">ID: {{ item.id }} <i class="pi pi-external-link text-[10px]"></i></a>
+                <span class="text-xs text-slate-500 flex items-center gap-1"><i class="pi pi-calendar text-[10px]"></i> {{ item.pemilihan || '-' }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="text-right">
+            <div class="flex flex-col items-end gap-1">
+              <span class="font-bold text-emerald-600 text-sm font-mono tracking-tight">{{ item.pagu | currency:'IDR':'Rp ':'1.0-0' }}</span>
+              <span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">{{ item.sumberDana || 'Non-APBN' }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="flex flex-col gap-1">
+              <span class="text-sm font-semibold text-slate-700 truncate block max-w-[200px]" [pTooltip]="item.kldi">{{ item.kldi }}</span>
+              <div class="flex items-start gap-1.5 text-xs text-slate-500"><i class="pi pi-map-marker text-red-400 mt-0.5"></i><span class="truncate max-w-[180px]" [pTooltip]="item.lokasi">{{ item.lokasi || '-' }}</span></div>
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="flex flex-col gap-2 items-center">
+              <p-tag [value]="item.metode" severity="warn" styleClass="text-[10px] uppercase font-bold px-2"></p-tag>
+              <div class="flex gap-1">
+                @if (item.isPDN) { <span class="w-2 h-2 rounded-full bg-blue-500" pTooltip="PDN"></span> }
+                @if (item.isUMK) { <span class="w-2 h-2 rounded-full bg-orange-500" pTooltip="UMK"></span> }
+              </div>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="5" class="text-center py-12"><p class="font-medium text-slate-600">Tidak ada data ditemukan</p></td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

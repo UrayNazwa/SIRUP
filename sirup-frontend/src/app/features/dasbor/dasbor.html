@@ -1,0 +1,113 @@
+<div class="p-6 md:p-8 bg-slate-50 min-h-full">
+  <div class="flex justify-between items-end mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-800">Dashboard Overview</h1>
+      <p class="text-slate-500 mt-1">Monitoring aktivitas dan statistik harian</p>
+    </div>
+    <p-button icon="pi pi-refresh" label="Refresh Data" [text]="true" severity="secondary" (onClick)="fetchStats()"></p-button>
+  </div>
+  @if (loading()) {
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <p-skeleton height="9rem" borderRadius="16px"></p-skeleton>
+      <p-skeleton height="9rem" borderRadius="16px"></p-skeleton>
+      <p-skeleton height="9rem" borderRadius="16px"></p-skeleton>
+      <p-skeleton height="9rem" borderRadius="16px"></p-skeleton>
+    </div>
+    <p-skeleton height="24rem" borderRadius="16px"></p-skeleton>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-all relative overflow-hidden group">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="p-2.5 bg-indigo-100 text-indigo-600 rounded-xl"><i class="pi pi-database text-lg"></i></div>
+            <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Total Paket</span>
+          </div>
+          <h2 class="text-4xl font-bold text-slate-800 tracking-tight">{{ stats()?.totalPackets | number }}</h2>
+          <p class="text-xs text-slate-400 mt-2 font-medium">Terdata di sistem</p>
+        </div>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-all relative overflow-hidden group">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="p-2.5 bg-emerald-100 text-emerald-600 rounded-xl"><i class="pi pi-check-circle text-lg"></i></div>
+            <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Baru Hari Ini</span>
+          </div>
+          <h2 class="text-4xl font-bold text-slate-800 tracking-tight">{{ stats()?.totalToday | number }}</h2>
+        </div>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-all relative overflow-hidden group">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-orange-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="p-2.5 bg-orange-100 text-orange-600 rounded-xl"><i class="pi pi-filter text-lg"></i></div>
+            <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Filter Aktif</span>
+          </div>
+          <h2 class="text-4xl font-bold text-slate-800 tracking-tight">{{ stats()?.totalKeywords }}</h2>
+        </div>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-all relative overflow-hidden group">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="p-2.5 bg-blue-100 text-blue-600 rounded-xl"><i class="pi pi-history text-lg"></i></div>
+            <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Last Sync</span>
+          </div>
+          @if (stats()?.lastRun) {
+            <h2 class="text-2xl font-bold text-slate-800 mt-1">{{ stats()?.lastRun | date:'HH:mm' }}</h2>
+            <p class="text-xs text-slate-400 font-medium">{{ stats()?.lastRun | date:'dd MMMM yyyy' }}</p>
+          } @else {
+            <h2 class="text-2xl font-bold text-slate-400 mt-1">-</h2>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="font-bold text-slate-800 text-xl">Paket Terbaru</h3>
+          <p-button label="Lihat Semua" icon="pi pi-arrow-right" iconPos="right" [text]="true" [rounded]="true" size="small" routerLink="/home/project"></p-button>
+        </div>
+        <p-table [value]="stats()?.recentPackets ?? []" styleClass="p-datatable-sm" [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr class="text-xs uppercase bg-slate-50 text-slate-500">
+              <th class="py-3 px-4 rounded-l-lg">Nama Paket</th>
+              <th class="text-right py-3 px-4">Pagu</th>
+              <th class="py-3 px-4 rounded-r-lg text-center">Tipe</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-p>
+            <tr class="text-sm hover:bg-slate-50 border-b border-slate-100 last:border-none">
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-700 line-clamp-1" [pTooltip]="p.namaPaket">{{ p.namaPaket }}</div>
+                <div class="text-xs text-slate-400 mt-1">{{ p.kldi }}</div>
+              </td>
+              <td class="text-right py-3 px-4 font-mono text-emerald-600 font-bold">{{ p.pagu | currency:'IDR':'Rp ':'1.0-0' }}</td>
+              <td class="py-3 px-4 text-center"><p-tag [value]="p.jenisPengadaan" severity="info" styleClass="text-[10px] uppercase"></p-tag></td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="3" class="text-center p-6 text-slate-400 text-sm">Belum ada data paket.</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h3 class="font-bold text-slate-800 text-xl mb-6">Jenis Pengadaan</h3>
+        <div class="space-y-6">
+          @for (type of stats()?.byType; track type.jenisPengadaan) {
+            <div class="group">
+              <div class="flex justify-between text-sm mb-2">
+                <span class="text-slate-600 font-medium group-hover:text-indigo-600 transition-colors">{{ type.jenisPengadaan || 'Lainnya' }}</span>
+                <span class="font-bold text-slate-800">{{ type._count.jenisPengadaan | number }}</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-1000 ease-out" [style.width.%]="(type._count.jenisPengadaan / (stats()?.totalPackets || 1)) * 100"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>
