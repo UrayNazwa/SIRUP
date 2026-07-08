@@ -1,0 +1,7 @@
+[submodule "sirup-backend"]
+	path = sirup-backend
+	url = https://programmergamma@bitbucket.org/program_2025/sirup-backend.git
+
+[submodule "sirup-frontend"]
+	path = sirup-frontend
+	url = https://programmergamma@bitbucket.org/program_2025/sirup-frontend.git
